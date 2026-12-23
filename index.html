@@ -1,395 +1,814 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rielta Detector Portal - Dark Theme Dashboard</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>
-    body { background-color: #0b0f19; color: #f3f4f6; }
-    .bg-card { background-color: #161e2e; }
-    .bg-card-hover:hover { background-color: #1d283a; }
-    .border-dark { border-color: #2a364f; }
-    .bg-navy-900 { background-color: #030712; }
-    .bg-navy-800 { background-color: #111827; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rielta Detector Portal</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<script>
+  // Apply the saved theme before the page paints
+  try { if (localStorage.getItem('rielta-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+</script>
+<style>
+/* ---------- Colours: change the brand look here ---------- */
+:root {
+  --brand: #17398f;
+  --brand-deep: #0f2766;
+  --accent: #1f4bc0;
+  --accent-soft: #e6ecfa;
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --photo: #c6d0e0;
+  --ink: #101b33;
+  --ink-2: #4d5a75;
+  --line: #d5dce8;
+  --line-strong: #7f8ca6;
+  --special: #0a6b4a;
+  --special-soft: #dcf2e8;
+  --error: #b3261e;
+  --error-soft: #fbe9e7;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --accent: #8fb0ff;
+  --accent-soft: #1d2d55;
+  --bg: #0d1526;
+  --surface: #152036;
+  --photo: #34435f;
+  --ink: #edf1fa;
+  --ink-2: #a5b2cc;
+  --line: #28354f;
+  --line-strong: #6b7a99;
+  --special: #6fdcb0;
+  --special-soft: #12392f;
+  --error: #ffb4ab;
+  --error-soft: #43201d;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+  font: 400 15px/1.5 Archivo, "Segoe UI", Arial, sans-serif;
+}
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1, h2, h3 { font-stretch: 112%; line-height: 1.2; text-wrap: balance; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.wordmark { font-weight: 800; font-stretch: 125%; letter-spacing: .02em; line-height: 1; color: var(--brand); font-size: 24px; }
+:root[data-theme="dark"] .topbar .wordmark, :root[data-theme="dark"] .login-form .wordmark { color: #fff; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px;
+  padding: 0 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-weight: 600; font-size: 14px;
+}
+.btn:hover { border-color: var(--line-strong); }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; min-height: 48px; font-size: 16px; }
+.btn.primary:hover { background: var(--brand-deep); }
+.btn:disabled { opacity: .65; cursor: default; }
+.btn.square { width: 40px; padding: 0; }
+
+/* ---------- Login ---------- */
+.login { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(400px, 1fr); }
+.login-art { background: var(--brand-deep); color: #fff; padding: 48px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; overflow: hidden; }
+.login-art h2 { font-size: clamp(28px, 3vw, 42px); font-weight: 700; max-width: 17ch; line-height: 1.12; }
+.login-art svg { width: 100%; max-height: 58vh; display: block; }
+.login-art .cap { color: #c3d1f5; max-width: 52ch; }
+.login-form { background: var(--surface); display: flex; align-items: center; justify-content: center; padding: 40px 32px; }
+.login-form form { width: 100%; max-width: 372px; }
+.login-form h1 { font-size: 28px; font-weight: 700; margin: 44px 0 6px; }
+.login-form .sub { color: var(--ink-2); margin-bottom: 28px; }
+.field { margin-bottom: 18px; }
+.field label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.field input { width: 100%; height: 48px; padding: 0 14px; font-size: 16px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 6px; }
+.pw { position: relative; }
+.pw input { padding-right: 72px; }
+.pw button { position: absolute; right: 4px; top: 4px; height: 40px; padding: 0 12px; border: 0; background: none; color: var(--accent); font-weight: 600; font-size: 14px; border-radius: 4px; }
+.login-form .primary { width: 100%; margin-top: 6px; }
+.notice { background: var(--error-soft); color: var(--error); border-radius: 6px; padding: 12px 14px; margin-bottom: 18px; font-weight: 500; }
+
+/* ---------- Top bar ---------- */
+.topbar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+.topbar .in { max-width: 1400px; margin: auto; padding: 12px 24px; display: flex; align-items: center; gap: 24px; }
+.search { position: relative; flex: 1; max-width: 520px; }
+.search svg { position: absolute; left: 13px; top: 13px; color: var(--ink-2); pointer-events: none; }
+.search input { width: 100%; height: 44px; padding: 0 12px 0 40px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); font-size: 16px; }
+.search input::placeholder { color: var(--ink-2); opacity: 1; }
+.me { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.who { text-align: right; line-height: 1.3; margin-right: 8px; }
+.who b { display: block; font-weight: 600; }
+.who span { color: var(--ink-2); font-size: 13px; }
+
+/* ---------- Catalogue ---------- */
+.page { max-width: 1400px; margin: auto; padding: 32px 24px 72px; display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 40px; }
+.cats { position: sticky; top: 100px; align-self: start; display: grid; gap: 2px; }
+.cats button { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 42px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--ink-2); font-weight: 500; text-align: left; }
+.cats button:hover { color: var(--ink); background: color-mix(in srgb, var(--surface) 65%, transparent); }
+.cats button[aria-pressed="true"] { background: var(--brand); color: #fff; font-weight: 600; }
+.cats .num { font-size: 13px; }
+.head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.head h1 { font-size: 30px; font-weight: 700; }
+.head p { color: var(--ink-2); margin-top: 4px; }
+.tools { display: flex; gap: 10px; align-items: center; }
+.tools select { height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-size: 14px; font-weight: 500; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.seg button { height: 38px; padding: 0 12px; border: 0; background: none; font-size: 14px; font-weight: 600; color: var(--ink-2); display: flex; align-items: center; gap: 6px; border-radius: 5px; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.group + .group { margin-top: 44px; }
+.group > h2 { font-size: 19px; font-weight: 700; margin-bottom: 14px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; }
+.card:hover { border-color: var(--line-strong); }
+.photo { background: var(--photo); display: flex; align-items: center; justify-content: center; color: var(--ink-2); font-size: 13px; }
+.photo img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.card .photo { height: 188px; padding: 18px; }
+.card .body { padding: 16px 18px 14px; flex: 1; display: flex; flex-direction: column; }
+.card h3 { font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+.open { border: 0; background: none; padding: 0; font: inherit; font-stretch: inherit; text-align: left; color: inherit; }
+.card .open::after { content: ""; position: absolute; inset: 0; border-radius: 8px; }
+.card .open:focus-visible { outline: none; }
+.card .open:focus-visible::after { outline: 3px solid var(--accent); outline-offset: -3px; }
+.sku { color: var(--ink-2); font-size: 13px; }
+.card .feat { margin: 10px 0 18px; color: var(--ink-2); font-size: 14px; line-height: 1.45; display: grid; gap: 4px; }
+.card .more { color: var(--accent); font-weight: 600; }
+.rates { margin-top: auto; border-top: 1px solid var(--line); padding-top: 12px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; }
+.rates dt { font-size: 13px; color: var(--ink-2); }
+.rates dd { font-size: 17px; font-weight: 600; line-height: 1.35; }
+.rates .main dd { font-size: 23px; font-weight: 700; color: var(--accent); line-height: 1.2; }
+.tag { display: inline-block; background: var(--special-soft); color: var(--special); font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 4px; white-space: nowrap; }
+.vids { position: relative; z-index: 1; display: flex; gap: 18px; margin-top: 12px; }
+.vid { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0; border: 0; background: none; font-weight: 600; font-size: 14px; color: var(--ink); border-radius: 4px; white-space: nowrap; }
+.vid svg { color: var(--accent); }
+.vid:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* List view */
+.tablebox { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.list { width: 100%; border-collapse: collapse; }
+.list th { text-align: left; font-size: 13px; font-weight: 600; color: var(--ink-2); padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.list td { padding: 8px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.list tr:last-child td { border-bottom: 0; }
+.list tbody tr:hover { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
+.list .r { text-align: right; }
+.list .photo { width: 52px; height: 52px; padding: 5px; border-radius: 5px; font-size: 0; }
+.list .c-img { width: 68px; padding-right: 0; }
+.list .open { font-weight: 600; font-size: 16px; }
+.list .open:hover { text-decoration: underline; text-underline-offset: 3px; }
+.list .main { font-weight: 700; font-size: 17px; color: var(--accent); }
+.list .tag { display: block; width: fit-content; margin: 2px 0 0 auto; }
+.list .c-vid { width: 256px; }
+.list .c-rate { width: 150px; }
+.list .vids { margin: 0; }
+
+/* Cart controls */
+.addbox { position: relative; z-index: 1; }
+.card .addbox { margin-top: 12px; }
+.add { width: 100%; background: var(--brand); border-color: var(--brand); color: #fff; }
+.add:hover { background: var(--brand-deep); }
+.step { display: flex; align-items: stretch; height: 40px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); }
+.step button { width: 40px; flex: none; border: 0; background: none; font-size: 20px; line-height: 1; color: var(--accent); border-radius: 5px; }
+.step button:hover { background: var(--accent-soft); }
+.step input { flex: 1; min-width: 0; width: 44px; border: 0; background: none; text-align: center; font-weight: 700; font-size: 16px; appearance: textfield; -moz-appearance: textfield; }
+.step input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.list .c-add { width: 156px; }
+.cartbtn .num { background: var(--brand); color: #fff; border-radius: 10px; min-width: 22px; padding: 0 6px; font-size: 13px; line-height: 20px; text-align: center; }
+#cart { width: min(560px, 100vw); height: 100dvh; max-height: none; max-width: none; margin: 0 0 0 auto; overflow: auto; }
+#cart[open] { animation: slide .2s ease-out; }
+#cart .dhead { position: sticky; top: 0; background: var(--surface); z-index: 2; }
+#cart .in { padding: 8px 24px 40px; }
+#cart .in > .notice { margin: 12px 0; }
+.line { display: grid; grid-template-columns: 56px minmax(0, 1fr) 128px; gap: 4px 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.line .photo { width: 56px; height: 56px; padding: 5px; border-radius: 5px; font-size: 0; grid-row: span 2; }
+.line b { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
+.line .amt { text-align: right; font-weight: 700; font-size: 16px; }
+.line .rm { border: 0; background: none; padding: 0; min-height: 28px; color: var(--ink-2); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; justify-self: end; border-radius: 4px; }
+.line .rm:hover { color: var(--error); }
+.sum { padding: 18px 0; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+.sum div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 5px 0; }
+.sum .gst { display: flex; align-items: center; gap: 10px; min-height: 40px; font-weight: 600; cursor: pointer; }
+.sum .gst input { width: 20px; height: 20px; accent-color: var(--accent); }
+.sum .total { font-size: 17px; font-weight: 700; }
+.sum .total .num { font-size: 28px; color: var(--accent); }
+.field textarea { width: 100%; min-height: 76px; padding: 10px 14px; font: inherit; font-size: 16px; color: inherit; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 6px; resize: vertical; }
+#orderForm .primary { width: 100%; }
+#orderForm .hint { color: var(--ink-2); font-size: 14px; margin-top: 10px; }
+.done { padding-top: 32px; }
+.done h3 { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+.done p { color: var(--ink-2); margin-bottom: 20px; }
+.empty { padding: 48px 0; text-align: center; }
+.empty h3 { font-size: 20px; margin-bottom: 6px; }
+.empty p { color: var(--ink-2); margin-bottom: 18px; }
+
+.state { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 56px 24px; text-align: center; }
+.state h2 { font-size: 20px; margin-bottom: 6px; }
+.state p { color: var(--ink-2); margin-bottom: 18px; }
+.skel { height: 420px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); }
+.skel::before { content: ""; display: block; height: 188px; background: var(--photo); opacity: .6; border-radius: 7px 7px 0 0; }
+@media (prefers-reduced-motion: no-preference) { .skel { animation: pulse 1.4s ease-in-out infinite alternate; } }
+@keyframes pulse { to { opacity: .55; } }
+
+/* ---------- Dialogs ---------- */
+dialog { border: 0; padding: 0; background: var(--surface); color: var(--ink); }
+dialog::backdrop { background: rgb(9 18 42 / .6); }
+.dhead { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.dhead h2 { font-size: 18px; font-weight: 700; }
+#detail { width: min(500px, 100vw); height: 100dvh; max-height: none; max-width: none; margin: 0 0 0 auto; overflow: auto; }
+#detail[open] { animation: slide .2s ease-out; }
+@keyframes slide { from { transform: translateX(40px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #detail[open], #cart[open] { animation: none; } }
+#detail .dhead { position: sticky; top: 0; background: var(--surface); z-index: 2; }
+#detail .photo { height: 280px; padding: 28px; }
+#detail .in { padding: 24px 24px 40px; }
+#detail .in > h2 { font-size: 25px; font-weight: 700; overflow-wrap: anywhere; }
+#detail .in > h3 { font-size: 16px; font-weight: 700; margin: 28px 0 10px; }
+#detail .rates { margin-top: 20px; border-bottom: 1px solid var(--line); padding: 16px 0; }
+#detail .rates .main dd { font-size: 30px; }
+#detail .rates dd { font-size: 21px; }
+.specs li { padding: 9px 0; border-bottom: 1px solid var(--line); }
+.specs li:last-child { border: 0; }
+.dvids { display: grid; gap: 8px; }
+.dvids .btn { justify-content: flex-start; min-height: 48px; text-align: left; }
+.dvids svg { color: var(--accent); }
+#video { width: min(960px, calc(100vw - 32px)); max-width: none; border-radius: 8px; overflow: hidden; }
+#frame { aspect-ratio: 16/9; background: #000; }
+#frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+.vfoot { padding: 12px 20px; font-size: 14px; }
+.vfoot a { color: var(--accent); font-weight: 600; }
+#logs { width: min(920px, calc(100vw - 32px)); max-width: none; max-height: 86vh; border-radius: 8px; }
+#logs[open] { display: flex; flex-direction: column; overflow: hidden; }
+#logsBody { overflow: auto; }
+#logsBody > p { padding: 40px 20px; text-align: center; color: var(--ink-2); }
+#logs .list td { padding: 11px 16px; font-size: 14px; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 1320px) { .list .c-vid { display: none; } }
+@media (max-width: 1080px) {
+  .page { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 20px; }
+  .cats { position: static; display: flex; gap: 8px; overflow-x: auto; margin: 0 -24px; padding: 3px 24px; scrollbar-width: none; }
+  .cats button { flex: none; background: var(--surface); border: 1px solid var(--line); min-height: 40px; }
+  .cats button[aria-pressed="true"] { border-color: var(--brand); }
+}
+@media (max-width: 860px) {
+  .login { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .login-art { padding: 24px; }
+  .login-art svg, .login-art .cap { display: none; }
+  .login-art h2 { font-size: 23px; max-width: 26ch; }
+  .login-form { align-items: flex-start; padding: 32px 24px; }
+  .login-form h1 { margin-top: 28px; }
+  .topbar .in { flex-wrap: wrap; padding: 10px 16px; gap: 10px; }
+  .search { order: 3; flex: 1 0 100%; max-width: none; }
+  .btn .t { display: none; }
+  .me .btn:not(.cartbtn) { width: 40px; padding: 0; }
+  .page { padding-left: 16px; padding-right: 16px; }
+  .cats { margin: 0 -16px; padding: 3px 16px; }
+}
+@media (max-width: 560px) {
+  .who { max-width: 34vw; }
+  .who b, .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+  .tools { width: 100%; }
+  .tools select { flex: 1; min-width: 0; }
+  .list th, .list td { padding-left: 10px; padding-right: 10px; }
+  .list .c-img { display: none; }
+  .list .c-rate { width: auto; }
+  .rate-list tr { display: grid; grid-template-columns: minmax(0, 1fr) 104px 92px; align-items: center; border-bottom: 1px solid var(--line); }
+  .rate-list tbody tr:last-child { border-bottom: 0; }
+  .rate-list th, .rate-list td { border: 0; }
+  .rate-list th.c-add { display: none; }
+  .rate-list td.c-add { grid-column: 1 / -1; width: auto; padding-top: 0; padding-bottom: 12px; }
+  .rate-list .c-add .step { max-width: none; }
+  .who { display: none; }
+  #cart .in { padding: 8px 16px 32px; }
+  .line { grid-template-columns: 48px minmax(0, 1fr) 124px; gap: 4px 10px; }
+  .line .photo { width: 48px; height: 48px; }
+  .list .open { font-size: 15px; overflow-wrap: anywhere; }
+}
+</style>
 </head>
-<body class="font-sans antialiased min-h-screen flex flex-col">
+<body>
 
-  <!-- NAVIGATION HEADER -->
-  <header class="bg-navy-900 text-white shadow-xl border-b border-gray-800 sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-      <div class="flex items-center space-x-4">
-        <div class="bg-white px-3 py-1.5 rounded-lg flex items-center justify-center shadow">
-          <span class="text-blue-900 font-black text-2xl tracking-wider font-sans">RIELTA</span>
-        </div>
-        <div class="border-l border-gray-700 pl-4">
-          <h1 class="font-extrabold text-xl leading-tight text-white tracking-wide">Detector Portal</h1>
-          <p class="text-xs text-gray-400">Distributor & Dealer Network</p>
+<!-- Icons -->
+<svg hidden>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z" fill="currentColor"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M4 12h11m-4-4 4 4-4 4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.5l2.2 11h10l2.3-8H6.3"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="16.5" cy="19.5" r="1.3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+</svg>
+
+<!-- LOGIN -->
+<div class="login" id="loginSection">
+  <section class="login-art">
+    <h2>Rates, specifications and videos for every Rielta detector</h2>
+    <svg id="coverage" viewBox="14 6 612 416" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Top view of a room showing the 12 metre, 90 degree detection area of a PYRONE8 detector"></svg>
+    <p class="cap">PYRONE8 detection area seen from above: 12 m range across a 90° angle.</p>
+  </section>
+  <section class="login-form">
+    <form id="loginForm">
+      <div class="wordmark">RIELTA</div>
+      <h1>Log in to the Detector Portal</h1>
+      <p class="sub">Use the email and password Rielta gave you.</p>
+      <div class="notice" id="loginError" role="alert" hidden></div>
+      <div class="field">
+        <label for="loginEmail">Email</label>
+        <input type="email" id="loginEmail" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <div class="pw">
+          <input type="password" id="loginPassword" autocomplete="current-password" required>
+          <button type="button" id="pwToggle" aria-label="Show password">Show</button>
         </div>
       </div>
-      
-      <!-- USER PROFILE & ADMIN LOGS -->
-      <div id="userInfo" class="hidden flex items-center space-x-3">
-        <button id="adminLogsBtn" onclick="openLogsModal()" class="hidden text-xs bg-purple-700 hover:bg-purple-600 text-white font-bold px-3.5 py-2 rounded-lg transition shadow flex items-center">
-          <i class="fa-solid fa-clock-rotate-left mr-1.5"></i> Login Activity
-        </button>
+      <button class="btn primary" id="loginBtn">Log in</button>
+    </form>
+  </section>
+</div>
 
-        <span id="roleBadge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-600 text-white shadow"></span>
-        <span id="userName" class="text-sm font-semibold text-gray-200"></span>
-        <button onclick="logout()" class="text-xs bg-red-600 hover:bg-red-700 text-white font-bold px-3.5 py-2 rounded-lg transition shadow">
-          <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
-        </button>
-      </div>
+<!-- DASHBOARD -->
+<div id="dashboardSection" hidden>
+  <header class="topbar"><div class="in">
+    <div class="wordmark">RIELTA</div>
+    <div class="search">
+      <svg class="i"><use href="#i-search"/></svg>
+      <input type="search" id="searchInput" placeholder="Search model, SKU or feature" aria-label="Search model, SKU or feature">
     </div>
-  </header>
+    <div class="me">
+      <div class="who"><b id="userName"></b><span id="userRole"></span></div>
+      <button class="btn cartbtn" id="cartBtn" hidden><svg class="i" aria-hidden="true"><use href="#i-cart"/></svg>Cart<span class="num" id="cartCount">0</span></button>
+      <button class="btn" id="adminLogsBtn" aria-label="Login activity" hidden><svg class="i"><use href="#i-clock"/></svg><span class="t">Login activity</span></button>
+      <button class="btn square" id="themeBtn" aria-label="Switch between light and dark" title="Switch between light and dark"><svg class="i"><use href="#i-theme"/></svg></button>
+      <button class="btn" id="logoutBtn" aria-label="Log out"><svg class="i"><use href="#i-out"/></svg><span class="t">Log out</span></button>
+    </div>
+  </div></header>
 
-  <!-- LOGIN SECTION -->
-  <div id="loginSection" class="flex-1 flex items-center justify-center p-4">
-    <div class="bg-card rounded-2xl shadow-2xl p-8 max-w-md w-full border border-gray-800">
-      <div class="text-center mb-8">
-        <div class="inline-block bg-blue-900/40 p-4 rounded-full mb-3 border border-blue-500/30">
-          <i class="fa-solid fa-shield-halved text-5xl text-blue-400"></i>
+  <main class="page">
+    <nav class="cats" id="cats" aria-label="Product categories"></nav>
+    <div>
+      <div class="head">
+        <div><h1 id="title">All detectors</h1><p id="count" aria-live="polite"></p></div>
+        <div class="tools">
+          <label class="sr" for="sort">Sort by</label>
+          <select id="sort">
+            <option value="">Catalogue order</option>
+            <option value="name">Name, A to Z</option>
+            <option value="low">Rate, low to high</option>
+            <option value="high">Rate, high to low</option>
+          </select>
+          <div class="seg" role="group" aria-label="View">
+            <button data-view="cards"><svg class="i"><use href="#i-grid"/></svg>Cards</button>
+            <button data-view="list"><svg class="i"><use href="#i-list"/></svg>List</button>
+          </div>
         </div>
-        <h2 class="text-3xl font-extrabold text-white">Portal Login</h2>
-        <p class="text-sm text-gray-400 mt-1">Enter your assigned ID & Password</p>
       </div>
+      <div id="products"></div>
+    </div>
+  </main>
+</div>
 
-      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-5">
-        <div>
-          <label class="block text-xs font-bold text-gray-300 uppercase mb-2">Login Email</label>
-          <input type="email" id="loginEmail" required class="w-full px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 text-white outline-none text-base" placeholder="onkarsap05@gmail.com">
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-gray-300 uppercase mb-2">Password</label>
-          <input type="password" id="loginPassword" required class="w-full px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 text-white outline-none text-base" placeholder="••••••••">
-        </div>
-        <button type="submit" id="loginBtn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3.5 rounded-xl text-base transition shadow-lg">
-          Login to Dashboard
-        </button>
+<!-- PRODUCT DETAIL -->
+<dialog id="detail" aria-label="Product details">
+  <div class="dhead"><span class="sku" id="detailSku"></span><button class="btn square" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div id="detailBody"></div>
+</dialog>
+
+<!-- CART -->
+<dialog id="cart" aria-labelledby="cartTitle">
+  <div class="dhead"><h2 id="cartTitle">Your cart</h2><button class="btn square" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="in">
+    <div class="notice" id="cartNote" role="alert" hidden></div>
+    <div id="cartLines"></div>
+    <div id="cartCheckout">
+      <div class="sum">
+        <div id="baseRow"><span>Total before GST</span><b class="num" id="sumBase"></b></div>
+        <label class="gst"><input type="checkbox" id="gstOn"><span id="gstLabel"></span></label>
+        <div id="gstRow"><span>GST amount</span><b class="num" id="sumGst"></b></div>
+        <div class="total"><span id="totalLabel"></span><span class="num" id="sumTotal" aria-live="polite"></span></div>
+      </div>
+      <form id="orderForm">
+        <div class="field"><label for="phone">Phone number for Rielta to call</label><input type="tel" id="phone" autocomplete="tel" maxlength="30" required></div>
+        <div class="field"><label for="note">Note (optional)</label><textarea id="note" maxlength="500"></textarea></div>
+        <div class="notice" id="orderError" role="alert" hidden></div>
+        <button class="btn primary" id="orderBtn">Submit order</button>
+        <p class="hint">Rielta will contact you to confirm the order. No payment is taken here.</p>
       </form>
     </div>
+    <div class="done" id="cartDone" tabindex="-1" hidden></div>
   </div>
+</dialog>
 
-  <!-- MAIN DASHBOARD -->
-  <main id="dashboardSection" class="hidden flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6">
-    <div class="bg-card p-5 rounded-2xl shadow-lg border border-gray-800 flex flex-col md:flex-row gap-4 justify-between items-center">
-      <div class="flex flex-wrap gap-2.5" id="categoryFilterContainer">
-        <button onclick="filterCategory('All')" class="cat-btn px-5 py-2 text-sm font-bold rounded-xl bg-blue-600 text-white shadow">All Detectors</button>
-        <button onclick="filterCategory('Ridom')" class="cat-btn px-5 py-2 text-sm font-bold rounded-xl bg-gray-800 text-gray-300 hover:bg-gray-700 border border-gray-700">Ridom</button>
-        <button onclick="filterCategory('Wired Detector')" class="cat-btn px-5 py-2 text-sm font-bold rounded-xl bg-gray-800 text-gray-300 hover:bg-gray-700 border border-gray-700">Wired Detectors</button>
-        <button onclick="filterCategory('Ladoga- Wireless')" class="cat-btn px-5 py-2 text-sm font-bold rounded-xl bg-gray-800 text-gray-300 hover:bg-gray-700 border border-gray-700">Ladoga- Wireless</button>
-        <button onclick="filterCategory('Accessories')" class="cat-btn px-5 py-2 text-sm font-bold rounded-xl bg-gray-800 text-gray-300 hover:bg-gray-700 border border-gray-700">Accessories</button>
-      </div>
+<!-- VIDEO -->
+<dialog id="video" aria-labelledby="videoTitle">
+  <div class="dhead"><h2 id="videoTitle"></h2><button class="btn square" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div id="frame"></div>
+  <p class="vfoot">Video not playing? <a id="videoLink" target="_blank" rel="noopener">Open it in a new tab</a></p>
+</dialog>
 
-      <div class="w-full md:w-72 relative">
-        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-gray-400 text-base"></i>
-        <input type="text" id="searchInput" onkeyup="handleSearch()" placeholder="Search detector model..." class="w-full pl-10 pr-4 py-2.5 bg-gray-900 border border-gray-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-blue-500 outline-none">
-      </div>
-    </div>
+<!-- LOGIN ACTIVITY (admin) -->
+<dialog id="logs" aria-labelledby="logsTitle">
+  <div class="dhead"><h2 id="logsTitle">Login activity</h2><button class="btn square" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div id="logsBody"></div>
+</dialog>
 
-    <div id="productGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-  </main>
+<script>
+/* ---------- Connection to Google Sheets (unchanged) ---------- */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKRK5ovNo_CsEqCwVfkWSIw2pBWTTih2jem4-GoAqev0IGim_GJ-Vvp0L1vJ23jAWnsQ/exec";
 
-  <!-- ADMIN LOGIN LOGS MODAL -->
-  <div id="logsModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
-    <div class="bg-card rounded-2xl max-w-4xl w-full p-6 shadow-2xl border border-gray-700 flex flex-col max-h-[85vh]">
-      <div class="flex justify-between items-center mb-4 border-b border-gray-800 pb-3">
-        <div>
-          <h3 class="font-extrabold text-xl text-white flex items-center">
-            <i class="fa-solid fa-users-viewfinder text-purple-400 mr-2.5"></i> Authentication Activity Logs
-          </h3>
-          <p class="text-xs text-gray-400">Real-time user logins synced with Google Sheets.</p>
-        </div>
-        <button onclick="closeLogsModal()" class="text-gray-400 hover:text-white text-2xl"><i class="fa-solid fa-xmark"></i></button>
-      </div>
+/* GST added in the cart, in percent. Change it here if the rate changes. */
+const GST_PERCENT = 18;
 
-      <div id="logsTableContainer" class="overflow-y-auto flex-1 rounded-xl border border-gray-800 bg-gray-900/60 p-2"></div>
-    </div>
-  </div>
+/* Category names exactly as in the sheet, in display order, with the label people see */
+const CATEGORY_LABELS = {
+  "Ridom": "Ridom",
+  "Wired Detector": "Wired detectors",
+  "Ladoga- Wireless": "Ladoga wireless",
+  "Accessories": "Accessories"
+};
 
-  <!-- VIDEO POPUP MODAL -->
-  <div id="videoModal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4">
-    <div class="bg-card rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-gray-700 relative">
-      <div class="p-4 bg-navy-900 text-white flex justify-between items-center border-b border-gray-800">
-        <h3 id="modalVideoTitle" class="font-bold text-base">Working Video Demo</h3>
-        <button onclick="closeVideoModal()" class="text-gray-400 hover:text-white text-2xl"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="aspect-video bg-black flex items-center justify-center" id="modalVideoContainer"></div>
-    </div>
-  </div>
+const $ = id => document.getElementById(id);
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const icon = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 
-  <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKRK5ovNo_CsEqCwVfkWSIw2pBWTTih2jem4-GoAqev0IGim_GJ-Vvp0L1vJ23jAWnsQ/exec";
+let user = null, login = null, products = [], ready = false;
+let state = { cat: "All", q: "", sort: "", view: store.get("rielta-view") === "list" ? "list" : "cards" };
 
-    let currentUser = null;
-    let masterProducts = [];
-    let currentCategory = "All";
+/* ---------- Helpers ---------- */
+function toNumber(v) {
+  if (v === null || v === undefined || v === "") return null;
+  const n = typeof v === "number" ? v : parseFloat(String(v).replace(/[^0-9.\-]/g, ""));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+function inr(v) {
+  const n = toNumber(v);
+  if (n === null) return "Ask Rielta";
+  const d = Number.isInteger(n) ? 0 : 2;
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+}
+const seesDistributor = () => user.role === "distributor" || user.role === "admin";
+const mainRate = p => toNumber(seesDistributor() ? p.distributorPrice : p.dealerPrice);
+const catLabel = c => CATEGORY_LABELS[c] || c || "Other";
+const plain = s => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const features = p => (Array.isArray(p.features) ? p.features : String(p.features || "").split(",")).map(f => String(f).trim()).filter(Boolean);
+const videoUrl = v => { const u = String((v && v.url) || "").trim(); return /^https?:\/\//i.test(u) ? u : ""; };
+function videos(p) {
+  return [[p.video1, "Demo video"], [p.video2, "Tech video"]]
+    .map(([v, short], n) => ({ n, short, url: videoUrl(v), title: (v && v.title) || short })).filter(v => v.url);
+}
+function rates(p) {
+  return seesDistributor()
+    ? [{ label: "Distributor rate", value: p.distributorPrice, tag: p.isCustomTierPrice && "Special rate" },
+       { label: "Dealer rate", value: p.dealerPrice, tag: p.isCustomDealerPrice && "Region rate" }]
+    : [{ label: "Your dealer rate", value: p.dealerPrice, tag: "" }, { label: "MRP", value: p.msrp, tag: "" }];
+}
+function photo(p) {
+  const src = String(p.image || "").trim();
+  return `<div class="photo">${/^https?:\/\//i.test(src) ? `<img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy">` : "No photo"}</div>`;
+}
+// If a photo fails, try Google Drive's thumbnail address once, then show a plain message
+document.addEventListener("error", e => {
+  const img = e.target;
+  if (img.tagName !== "IMG") return;
+  const id = (img.src.match(/\/d\/([\w-]{20,})/) || img.src.match(/[?&]id=([\w-]{20,})/) || [])[1];
+  if (id && !img.dataset.retried) { img.dataset.retried = 1; img.src = `https://drive.google.com/thumbnail?id=${id}&sz=w600`; }
+  else img.replaceWith("No photo");
+}, true);
 
-    function formatINR(val) {
-      if (val === undefined || val === null || isNaN(val)) return "₹0.00";
-      return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(val);
-    }
+async function api(params) {
+  const res = await fetch(`${SCRIPT_URL}?${new URLSearchParams(params)}`);
+  return res.json();
+}
 
-    async function handleLogin(e) {
-      e.preventDefault();
-      const email = document.getElementById('loginEmail').value;
-      const pass = document.getElementById('loginPassword').value;
-      const btn = document.getElementById('loginBtn');
+/* ---------- Log in and out ---------- */
+$("pwToggle").onclick = e => {
+  const f = $("loginPassword"), show = f.type === "password";
+  f.type = show ? "text" : "password";
+  e.target.textContent = show ? "Hide" : "Show";
+  e.target.setAttribute("aria-label", show ? "Hide password" : "Show password");
+};
+$("loginForm").onsubmit = async e => {
+  e.preventDefault();
+  const btn = $("loginBtn"), err = $("loginError");
+  btn.disabled = true; btn.textContent = "Checking…"; err.hidden = true;
+  try {
+    const typed = { email: $("loginEmail").value.trim(), password: $("loginPassword").value };
+    const r = await api({ action: "login", ...typed });
+    if (r.status === "success") { user = r.user; login = typed; // kept in memory only, to confirm who submits an order
+      startDashboard(); }
+    else { err.textContent = r.message || "That email and password don't match. Check both and try again."; err.hidden = false; }
+  } catch (x) {
+    err.textContent = "Can't reach the portal. Check your internet connection and try again."; err.hidden = false;
+  } finally { btn.disabled = false; btn.textContent = "Log in"; }
+};
+function startDashboard() {
+  $("loginSection").hidden = true; $("dashboardSection").hidden = false;
+  $("loginPassword").value = "";
+  $("userName").textContent = user.name || user.email;
+  const role = String(user.role || "");
+  $("userRole").textContent = [role.charAt(0).toUpperCase() + role.slice(1), user.company].filter(Boolean).join(", ");
+  $("adminLogsBtn").hidden = user.role !== "admin";
+  $("cartBtn").hidden = !canOrder();
+  loadCart();
+  window.scrollTo(0, 0);
+  loadProducts();
+}
+$("logoutBtn").onclick = () => {
+  user = null; login = null; products = []; ready = false; cart = {}; orderId = "";
+  $("phone").value = ""; $("note").value = ""; $("cartLines").innerHTML = ""; $("cartDone").innerHTML = "";
+  state.cat = "All"; state.q = ""; state.sort = ""; $("searchInput").value = ""; $("sort").value = "";
+  $("products").innerHTML = ""; $("cats").innerHTML = ""; $("detailBody").innerHTML = ""; $("logsBody").innerHTML = "";
+  $("dashboardSection").hidden = true; $("loginSection").hidden = false;
+};
 
-      btn.disabled = true;
-      btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Verifying...`;
+/* ---------- Catalogue ---------- */
+async function loadProducts() {
+  const me = user;
+  ready = false;
+  $("cats").innerHTML = ""; $("count").textContent = "Loading rates…";
+  $("products").innerHTML = `<div class="grid">${'<div class="skel"></div>'.repeat(6)}</div>`;
+  try {
+    const r = await api({ action: "getProducts", role: me.role, userId: me.id ?? "", userEmail: me.email ?? "", userCompany: me.company || "" });
+    if (user !== me) return;
+    if (r.status !== "success" || !Array.isArray(r.data)) throw new Error("bad response");
+    products = r.data; ready = true; pruneCart(); render();
+  } catch (x) {
+    if (user !== me) return;
+    $("count").textContent = "";
+    $("products").innerHTML = `<div class="state"><h2>The rates didn't load</h2><p>Check your internet connection, then load them again.</p><button class="btn" id="retry">Load rates again</button></div>`;
+    $("retry").onclick = loadProducts;
+  }
+}
+function searchMatches() {
+  const q = plain(state.q);
+  if (!q) return products;
+  // Model name and SKU first ("pyrone8" finds "PYRONE 8"); if nothing matches, look in features
+  const direct = products.filter(p => plain(p.name).includes(q) || plain(p.id).includes(q));
+  if (direct.length) return direct;
+  const words = state.q.toLowerCase().split(/\s+/).map(plain).filter(Boolean);
+  return products.filter(p => { const t = [p.name, catLabel(p.category), ...features(p)].map(plain).join(" "); return words.every(w => t.includes(w)); });
+}
+function render() {
+  if (!ready) return;
+  const found = searchMatches();
+  const known = Object.keys(CATEGORY_LABELS), all = [...new Set(products.map(p => p.category))];
+  const cats = [...known.filter(c => all.includes(c)), ...all.filter(c => !known.includes(c))];
 
-      try {
-        const res = await fetch(`${SCRIPT_URL}?action=login&email=${encodeURIComponent(email)}&password=${encodeURIComponent(pass)}`);
-        const result = await res.json();
+  $("cats").innerHTML = ["All", ...cats].map((c, n) => {
+    const count = c === "All" ? found.length : found.filter(p => p.category === c).length;
+    return `<button data-cat="${n - 1}" aria-pressed="${state.cat === c}">${esc(c === "All" ? "All detectors" : catLabel(c))}<span class="num">${count}</span></button>`;
+  }).join("");
+  $("cats").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const n = +b.dataset.cat;
+    state.cat = n < 0 ? "All" : cats[n]; render();
+    $("cats").querySelector(`[data-cat="${n}"]`).focus({ preventScroll: true });
+    if (window.scrollY > 200) window.scrollTo(0, 0);
+  };
 
-        if (result.status === "success") {
-          currentUser = result.user;
-          setupDashboard();
-          await loadProducts();
-        } else {
-          alert(result.message || "Invalid Login Credentials");
-        }
-      } catch (err) {
-        alert("Login Error: Please verify Google Apps Script web app deployment settings.");
-      } finally {
-        btn.disabled = false;
-        btn.innerText = "Login to Dashboard";
-      }
-    }
+  let rows = found.filter(p => state.cat === "All" || p.category === state.cat);
+  if (state.sort === "name") rows = [...rows].sort((a, b) => String(a.name).localeCompare(String(b.name), "en", { numeric: true }));
+  if (state.sort === "low" || state.sort === "high") {
+    const d = state.sort === "low" ? 1 : -1;
+    rows = [...rows].sort((a, b) => { const x = mainRate(a), y = mainRate(b); return x === null ? 1 : y === null ? -1 : (x - y) * d; });
+  }
 
-    function setupDashboard() {
-      document.getElementById('loginSection').classList.add('hidden');
-      document.getElementById('dashboardSection').classList.remove('hidden');
-      document.getElementById('userInfo').classList.remove('hidden');
+  $("title").textContent = state.cat === "All" ? "All detectors" : catLabel(state.cat);
+  $("count").textContent = `${rows.length} ${rows.length === 1 ? "product" : "products"}${state.q.trim() ? ` matching “${state.q.trim()}”` : ""}`;
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === state.view));
 
-      document.getElementById('userName').innerText = currentUser.name;
-      const badge = document.getElementById('roleBadge');
-      badge.innerText = currentUser.role;
+  if (!rows.length) {
+    $("products").innerHTML = `<div class="state"><h2>No products found</h2><p>Try a shorter model name, or look in every category.</p><button class="btn" id="clear">Show all products</button></div>`;
+    $("clear").onclick = () => { state.q = ""; state.cat = "All"; $("searchInput").value = ""; render(); };
+    return;
+  }
+  const draw = state.view === "list" ? drawList : drawCards;
+  // Keep categories apart in catalogue order; one continuous run when sorted
+  const grouped = state.cat === "All" && !state.sort;
+  $("products").innerHTML = grouped
+    ? cats.map(c => [c, rows.filter(p => p.category === c)]).filter(g => g[1].length)
+        .map(([c, list]) => `<section class="group"><h2>${esc(catLabel(c))}</h2>${draw(list)}</section>`).join("")
+    : draw(rows);
+}
+const vidButtons = (p, i) => videos(p).map(v => `<button class="vid" data-vid="${i}:${v.n}" aria-label="${esc(v.short)} for ${esc(p.name)}">${icon("play")}${v.short}</button>`).join("");
+const ratesHtml = p => `<dl class="rates">${rates(p).map((r, n) => `<div class="${n ? "" : "main"}"><dt>${r.label}</dt><dd class="num">${inr(r.value)}</dd>${r.tag ? `<dd style="font-size:12px;line-height:1.6"><span class="tag">${r.tag}</span></dd>` : ""}</div>`).join("")}</dl>`;
 
-      if (currentUser.role === 'admin') {
-        badge.className = "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-purple-600 text-white";
-        document.getElementById('adminLogsBtn').classList.remove('hidden');
-      } else if (currentUser.role === 'distributor') {
-        badge.className = "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-600 text-white";
-        document.getElementById('adminLogsBtn').classList.add('hidden');
-      } else {
-        badge.className = "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-600 text-white";
-        document.getElementById('adminLogsBtn').classList.add('hidden');
-      }
-    }
+function drawCards(list) {
+  return `<div class="grid">${list.map(p => {
+    const i = products.indexOf(p), f = features(p), vids = vidButtons(p, i);
+    return `<article class="card">${photo(p)}<div class="body">
+      <h3><button class="open" data-open="${i}">${esc(p.name)}</button></h3><p class="sku">${esc(p.id)}</p>
+      <ul class="feat">${f.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}${f.length > 3 ? `<li class="more">${f.length - 3} more ${f.length === 4 ? "feature" : "features"}</li>` : ""}</ul>
+      ${ratesHtml(p)}${vids ? `<div class="vids">${vids}</div>` : ""}${addBox(p, i)}</div></article>`;
+  }).join("")}</div>`;
+}
+function drawList(list) {
+  const heads = rates(list[0]).map(r => `<th class="r c-rate">${r.label}</th>`).join("");
+  return `<div class="tablebox"><table class="list rate-list"><thead><tr><th class="c-img"><span class="sr">Photo</span></th><th>Product</th>${heads}<th class="c-vid">Videos</th>${canOrder() ? `<th class="c-add">Quantity</th>` : ""}</tr></thead><tbody>${list.map(p => {
+    const i = products.indexOf(p);
+    return `<tr><td class="c-img">${photo(p)}</td><td><button class="open" data-open="${i}">${esc(p.name)}</button><div class="sku">${esc(p.id)}</div></td>${
+      rates(p).map((r, n) => `<td class="r num"><span class="${n ? "" : "main"}">${inr(r.value)}</span>${r.tag ? `<span class="tag">${r.tag}</span>` : ""}</td>`).join("")
+    }<td class="c-vid"><div class="vids">${vidButtons(p, i)}</div></td>${canOrder() ? `<td class="c-add">${addBox(p, i)}</td>` : ""}</tr>`;
+  }).join("")}</tbody></table></div>`;
+}
 
-    async function openLogsModal() {
-      document.getElementById('logsModal').classList.remove('hidden');
-      const container = document.getElementById('logsTableContainer');
-      container.innerHTML = `<div class="text-center py-10"><i class="fa-solid fa-circle-notch fa-spin text-3xl text-purple-400 mb-2"></i><p class="text-sm text-gray-400">Fetching login activity...</p></div>`;
+let typing;
+$("searchInput").oninput = e => { clearTimeout(typing); typing = setTimeout(() => { state.q = e.target.value; render(); }, 120); };
+$("sort").onchange = e => { state.sort = e.target.value; render(); };
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { state.view = b.dataset.view; store.set("rielta-view", state.view); render(); });
+$("themeBtn").onclick = () => {
+  const dark = document.documentElement.dataset.theme !== "dark";
+  if (dark) document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme;
+  store.set("rielta-theme", dark ? "dark" : "light");
+};
 
-      try {
-        const res = await fetch(`${SCRIPT_URL}?action=getLogs&role=${currentUser.role}`);
-        const result = await res.json();
+/* ---------- Product details and videos ---------- */
+document.addEventListener("click", e => {
+  const v = e.target.closest("[data-vid]"), o = e.target.closest("[data-open]");
+  if (v) { const [i, n] = v.dataset.vid.split(":"); const p = products[i], x = videos(p).find(y => y.n === +n); if (x) playVideo(x.url, `${p.name}: ${x.title}`); }
+  else if (e.target.closest("[data-step]")) {
+    const b = e.target.closest("[data-step]"), i = +b.closest("[data-item]").dataset.item, d = +b.dataset.step;
+    setQty(i, d === 0 ? 0 : qtyOf(products[i]) + d, b);
+  }
+  else if (o) openDetail(+o.dataset.open);
+  else if (e.target.closest("[data-close]")) e.target.closest("dialog").close();
+  else if (e.target.tagName === "DIALOG") e.target.close();
+});
+function openDetail(i) {
+  const p = products[i], vids = videos(p);
+  $("detailSku").textContent = `${p.id}, ${catLabel(p.category)}`;
+  $("detailBody").innerHTML = `${photo(p)}<div class="in"><h2>${esc(p.name)}</h2>${ratesHtml(p)}${canOrder() ? `<div style="margin-top:16px">${addBox(p, i)}</div>` : ""}
+    <h3>Features</h3><ul class="specs">${features(p).map(f => `<li>${esc(f)}</li>`).join("")}</ul>
+    ${vids.length ? `<h3>Videos</h3><div class="dvids">${vids.map(v => `<button class="btn" data-vid="${i}:${v.n}">${icon("play")}${esc(v.title)}</button>`).join("")}</div>` : ""}</div>`;
+  $("detail").showModal(); $("detail").scrollTop = 0;
+}
+function playVideo(url, title) {
+  let embed = url;
+  const yt = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]+)/);
+  if (yt) embed = `https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0`;
+  else if (url.includes("drive.google.com")) embed = url.replace(/\/(view|edit).*$/, "/preview");
+  $("videoTitle").textContent = title; $("videoLink").href = url;
+  $("frame").innerHTML = `<iframe src="${esc(embed)}" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+  $("video").showModal();
+}
+$("video").addEventListener("close", () => { $("frame").innerHTML = ""; });
 
-        if (result.status === "success" && result.data.length > 0) {
-          let rowsHtml = result.data.map(log => `
-            <tr class="border-b border-gray-800/60 hover:bg-gray-800/40 text-xs">
-              <td class="p-3 text-purple-300 font-mono">${log.timestamp}</td>
-              <td class="p-3 text-gray-200 font-bold">${log.name}</td>
-              <td class="p-3 text-gray-400">${log.email}</td>
-              <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${log.role === 'distributor' ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/30' : 'bg-blue-950 text-blue-300 border border-blue-500/30'}">${log.role}</span></td>
-              <td class="p-3 text-gray-400 font-mono">${log.userId}</td>
-            </tr>
-          `).join('');
+/* ---------- Cart ---------- */
+// The cart remembers products and quantities per user on this device. Rates always come fresh from the sheet.
+let cart = {}, orderId = "", sending = false;
+const canOrder = () => !!user && (user.role === "distributor" || user.role === "dealer");
+const keyOf = p => `${p.id}|${p.name}`;
+const qtyOf = p => cart[keyOf(p)] || 0;
+const cartKey = () => `rielta-cart-${user.id || user.email}`;
+const money = n => Math.round((n + Number.EPSILON) * 100) / 100;
+function loadCart() {
+  cart = {};
+  try {
+    for (const [k, q] of Object.entries(JSON.parse(store.get(cartKey()) || "{}"))) if (Number.isInteger(q) && q > 0 && q <= 9999) cart[k] = q;
+  } catch (e) {}
+  $("gstOn").checked = false; showCount();
+}
+function pruneCart() {
+  const ok = new Set(products.filter(p => mainRate(p) !== null).map(keyOf));
+  const gone = Object.keys(cart).filter(k => !ok.has(k));
+  gone.forEach(k => delete cart[k]);
+  $("cartNote").hidden = !gone.length;
+  $("cartNote").textContent = gone.length ? `No longer available, so removed from your cart: ${gone.map(k => k.split("|").slice(1).join("|")).join(", ")}` : "";
+  if (gone.length) store.set(cartKey(), JSON.stringify(cart));
+  showCount();
+}
+const cartItems = () => products.map((p, i) => ({ p, i, qty: qtyOf(p), rate: mainRate(p) })).filter(x => x.qty && x.rate !== null);
+function totals() {
+  const base = money(cartItems().reduce((t, x) => t + x.qty * x.rate, 0)), gst = money(base * GST_PERCENT / 100);
+  return { base, gst, all: money(base + gst) };
+}
+function showCount() {
+  const n = Object.keys(cart).length;
+  $("cartCount").textContent = n;
+  $("cartBtn").setAttribute("aria-label", `Cart, ${n} ${n === 1 ? "product" : "products"}`);
+}
+function stepper(p) {
+  return `<div class="step"><button type="button" data-step="-1" aria-label="One less ${esc(p.name)}">−</button><input type="number" min="0" max="9999" step="1" inputmode="numeric" value="${qtyOf(p)}" aria-label="Quantity of ${esc(p.name)}"><button type="button" data-step="1" aria-label="One more ${esc(p.name)}">+</button></div>`;
+}
+const boxInner = p => qtyOf(p) ? stepper(p) : `<button type="button" class="btn add" data-step="1" aria-label="Add ${esc(p.name)} to cart">Add to cart</button>`;
+const addBox = (p, i) => canOrder() && mainRate(p) !== null ? `<div class="addbox" data-item="${i}">${boxInner(p)}</div>` : "";
 
-          container.innerHTML = `
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-gray-900 text-gray-400 text-xs uppercase font-bold border-b border-gray-800">
-                  <th class="p-3">Timestamp (IST)</th>
-                  <th class="p-3">Name</th>
-                  <th class="p-3">Email</th>
-                  <th class="p-3">Role</th>
-                  <th class="p-3">User ID</th>
-                </tr>
-              </thead>
-              <tbody>${rowsHtml}</tbody>
-            </table>
-          `;
-        } else {
-          container.innerHTML = `<div class="text-center py-8 text-gray-400 text-sm">No login logs recorded yet.</div>`;
-        }
-      } catch (err) {
-        container.innerHTML = `<div class="text-center py-8 text-red-400 text-sm">Failed to load login logs.</div>`;
-      }
-    }
+function setQty(i, n, from) {
+  if (sending) return;
+  const p = products[i];
+  n = Math.min(Math.max(Math.floor(Number(n)) || 0, 0), 9999);
+  if (n) cart[keyOf(p)] = n; else delete cart[keyOf(p)];
+  store.set(cartKey(), JSON.stringify(cart));
+  orderId = ""; // a changed cart is a new order
+  showCount();
+  // Refresh only this product's controls, keeping keyboard focus where it was
+  const inCart = from && from.closest("#cart"), box = from && from.closest(".addbox"), step = from && from.dataset.step;
+  document.querySelectorAll(`.addbox[data-item="${i}"]`).forEach(b => { b.innerHTML = boxInner(p); });
+  if ($("cart").open) drawCart();
+  const home = inCart ? $("cartLines").querySelector(`[data-item="${i}"]`) : box;
+  const next = home && (home.querySelector(`[data-step="${step}"]`) || home.querySelector("button"));
+  if (from && from.tagName === "BUTTON") (next || $("cart").querySelector("[data-close]")).focus({ preventScroll: true });
+}
+document.addEventListener("change", e => {
+  const box = e.target.closest(".step") && e.target.closest("[data-item]");
+  if (box) setQty(+box.dataset.item, e.target.value, e.target);
+});
 
-    function closeLogsModal() {
-      document.getElementById('logsModal').classList.add('hidden');
-    }
+function drawCart() {
+  const items = cartItems();
+  $("cartDone").hidden = true; $("cartLines").hidden = false;
+  $("cartCheckout").hidden = !items.length;
+  $("cartLines").innerHTML = items.length ? items.map(({ p, i, qty, rate }) => `<div class="line" data-item="${i}">
+      ${photo(p)}<div><b>${esc(p.name)}</b><div class="sku">${esc(p.id)}, <span class="num">${inr(rate)}</span> each</div></div><span class="num amt">${inr(money(qty * rate))}</span>
+      <div style="max-width:140px">${stepper(p)}</div><button type="button" class="rm" data-step="0" aria-label="Remove ${esc(p.name)}">Remove</button></div>`).join("")
+    : `<div class="empty"><h3>Your cart is empty</h3><p>Add products from the rate list to see the total amount.</p><button class="btn" data-close>Back to products</button></div>`;
+  drawTotals();
+}
+function drawTotals() {
+  const t = totals(), on = $("gstOn").checked;
+  $("gstLabel").textContent = `Add GST (${GST_PERCENT}%)`;
+  $("sumBase").textContent = inr(t.base); $("sumGst").textContent = inr(t.gst); $("gstRow").hidden = $("baseRow").hidden = !on;
+  $("totalLabel").textContent = on ? "Total with GST" : "Total before GST";
+  $("sumTotal").textContent = inr(on ? t.all : t.base);
+}
+$("gstOn").onchange = drawTotals;
+$("note").oninput = $("phone").oninput = () => { orderId = ""; };
+$("cartBtn").onclick = () => { if (!ready) return; $("orderError").hidden = true; drawCart(); $("cart").showModal(); $("cart").scrollTop = 0; };
 
-    async function loadProducts() {
-      const grid = document.getElementById('productGrid');
-      grid.innerHTML = `<div class="col-span-full text-center py-16"><i class="fa-solid fa-circle-notch fa-spin text-4xl text-blue-500 mb-3"></i><p class="text-base text-gray-400">Loading detector catalog from Google Sheets...</p></div>`;
+$("orderForm").onsubmit = async e => {
+  e.preventDefault();
+  const me = user, err = $("orderError"), btn = $("orderBtn"), phone = $("phone").value.trim(), items = cartItems(), t = totals();
+  if (sending || !items.length) return;
+  err.hidden = true;
+  if (phone.replace(/\D/g, "").length < 10) { err.textContent = "Enter a phone number with at least 10 digits."; err.hidden = false; $("phone").focus(); return; }
+  // The same ID is reused on a retry, so an order is never saved twice
+  orderId = orderId || `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  sending = true; btn.disabled = true; btn.textContent = "Submitting…";
+  try {
+    const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({
+      action: "placeOrder", ...login, requestId: orderId, phone, note: $("note").value.trim(), gstPercent: GST_PERCENT,
+      items: items.map(x => ({ id: x.p.id, name: x.p.name, qty: x.qty, rate: x.rate }))
+    }) });
+    const r = await res.json();
+    if (user !== me) return;
+    if (r.status !== "success" || !r.orderNo) { err.textContent = r.message || "The order wasn't submitted. Try again."; err.hidden = false; return; }
+    cart = {}; orderId = ""; store.set(cartKey(), "{}"); $("note").value = ""; showCount(); render();
+    $("cartLines").hidden = true; $("cartCheckout").hidden = true; $("cartNote").hidden = true;
+    $("cartDone").innerHTML = `<h3>Order ${esc(r.orderNo)} submitted</h3><p>Rielta will call you on ${esc(phone)} to confirm it.</p>
+      <div class="sum"><div><span>Total before GST</span><b class="num">${inr(t.base)}</b></div><div><span>GST (${GST_PERCENT}%)</span><b class="num">${inr(t.gst)}</b></div><div class="total"><span>Total with GST</span><span class="num">${inr(t.all)}</span></div></div>
+      <button class="btn" data-close>Back to products</button>`;
+    $("cartDone").hidden = false; $("cartDone").focus(); $("cart").scrollTop = 0;
+  } catch (x) {
+    if (user !== me) return;
+    err.textContent = "The order wasn't confirmed. Your cart is saved, so check your internet connection and submit again."; err.hidden = false;
+  } finally { sending = false; btn.disabled = false; btn.textContent = "Submit order"; }
+};
 
-      try {
-        const queryParams = `?action=getProducts&role=${currentUser.role}&userId=${encodeURIComponent(currentUser.id)}&userEmail=${encodeURIComponent(currentUser.email)}&userCompany=${encodeURIComponent(currentUser.company || '')}`;
-        const res = await fetch(`${SCRIPT_URL}${queryParams}`);
-        const result = await res.json();
+/* ---------- Login activity (admin) ---------- */
+$("adminLogsBtn").onclick = async () => {
+  const box = $("logsBody");
+  box.innerHTML = "<p>Loading login activity…</p>";
+  $("logs").showModal();
+  try {
+    const r = await api({ action: "getLogs", role: user.role });
+    if (r.status !== "success" || !Array.isArray(r.data)) throw new Error("bad response");
+    box.innerHTML = r.data.length
+      ? `<table class="list"><thead><tr><th>Time (IST)</th><th>Name</th><th>Email</th><th>Role</th><th>User ID</th></tr></thead><tbody>${r.data.map(l =>
+          `<tr><td class="num">${esc(l.timestamp)}</td><td><b>${esc(l.name)}</b></td><td>${esc(l.email)}</td><td>${esc(l.role)}</td><td class="num">${esc(l.userId)}</td></tr>`).join("")}</tbody></table>`
+      : "<p>Nobody has logged in yet.</p>";
+  } catch (x) { box.innerHTML = "<p>Login activity didn't load. Close this window and open it again.</p>"; }
+};
 
-        if (result.status === "success") {
-          masterProducts = result.data;
-          renderProducts(masterProducts);
-        }
-      } catch (err) {
-        grid.innerHTML = `<div class="col-span-full text-center text-red-400 py-12">Failed to load product catalog. Check Google Apps Script URL.</div>`;
-      }
-    }
-
-    function renderProducts(products) {
-      const grid = document.getElementById('productGrid');
-      grid.innerHTML = "";
-
-      const filtered = products.filter(p => (currentCategory === "All" || p.category === currentCategory));
-
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center text-gray-400 py-12 text-lg">No detectors found in this category.</div>`;
-        return;
-      }
-
-      filtered.forEach(p => {
-        const card = document.createElement('div');
-        card.className = "bg-card rounded-2xl shadow-xl hover:shadow-2xl transition border border-gray-800 overflow-hidden flex flex-col";
-
-        const imgBlock = `
-          <div class="relative h-56 bg-slate-900/90 flex items-center justify-center p-5 border-b border-gray-800">
-            <img src="${p.image}" alt="${p.name}" class="max-h-full max-w-full object-contain filter drop-shadow-lg" onerror="this.src='https://via.placeholder.com/400x300/1e293b/ffffff?text=Detector+Image'">
-            <span class="absolute top-3.5 left-3.5 bg-blue-900/90 text-blue-200 border border-blue-500/30 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-lg backdrop-blur-sm shadow">${p.category}</span>
-          </div>
-        `;
-
-        const featureItems = p.features.map(f => `
-          <li class="flex items-start text-sm text-gray-100 font-bold leading-normal">
-            <i class="fa-solid fa-circle-dot text-blue-400 mr-2.5 mt-1 text-xs"></i>
-            <span>${f}</span>
-          </li>
-        `).join('');
-
-        let priceBlock = "";
-        if (currentUser.role === 'distributor' || currentUser.role === 'admin') {
-          const distTierTag = p.isCustomTierPrice ? `<span class="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-1.5 py-0.5 rounded ml-1 font-bold">Special Rate</span>` : '';
-          const dealerTierTag = p.isCustomDealerPrice ? `<span class="text-[9px] bg-blue-500/20 text-blue-300 border border-blue-500/40 px-1.5 py-0.5 rounded ml-1 font-bold">Region Rate</span>` : '';
-
-          priceBlock = `
-            <div class="bg-emerald-950/40 border border-emerald-500/30 p-3.5 rounded-xl my-4 grid grid-cols-2 gap-2 text-center">
-              <div>
-                <p class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Distributor Rate ${distTierTag}</p>
-                <p class="text-xl font-black text-emerald-300 mt-0.5">${formatINR(p.distributorPrice)}</p>
-              </div>
-              <div>
-                <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Dealer Rate ${dealerTierTag}</p>
-                <p class="text-base font-bold text-gray-300 mt-0.5">${formatINR(p.dealerPrice)}</p>
-              </div>
-            </div>
-          `;
-        } else {
-          priceBlock = `
-            <div class="bg-blue-950/40 border border-blue-500/30 p-3.5 rounded-xl my-4 grid grid-cols-2 gap-2 text-center">
-              <div>
-                <p class="text-[11px] font-bold text-blue-400 uppercase tracking-wider">Your Dealer Rate</p>
-                <p class="text-xl font-black text-blue-300 mt-0.5">${formatINR(p.dealerPrice)}</p>
-              </div>
-              <div>
-                <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">MSRP</p>
-                <p class="text-base font-bold text-gray-400 line-through mt-0.5">${formatINR(p.msrp)}</p>
-              </div>
-            </div>
-          `;
-        }
-
-        card.innerHTML = `
-          ${imgBlock}
-          <div class="p-6 flex-1 flex flex-col justify-between">
-            <div>
-              <div class="flex justify-between items-start mb-1">
-                <h3 class="font-extrabold text-xl text-white tracking-wide">${p.name}</h3>
-              </div>
-              <p class="text-xs text-blue-400 font-mono mb-4">SKU: ${p.id}</p>
-              <ul class="space-y-2 mb-4 bg-gray-900/80 p-3.5 rounded-xl border border-gray-800/80">${featureItems}</ul>
-            </div>
-            <div>
-              ${priceBlock}
-              <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-gray-800">
-                <button onclick="playVideo('${p.video1.url}', '${p.name} - Demo 1')" class="w-full bg-gray-900 hover:bg-black text-white text-xs py-2.5 px-3 rounded-xl flex items-center justify-center font-bold border border-gray-700 transition">
-                  <i class="fa-solid fa-circle-play text-red-500 mr-2 text-base"></i> Demo Video
-                </button>
-                <button onclick="playVideo('${p.video2.url}', '${p.name} - Tech Guide')" class="w-full bg-gray-900 hover:bg-black text-white text-xs py-2.5 px-3 rounded-xl flex items-center justify-center font-bold border border-gray-700 transition">
-                  <i class="fa-solid fa-circle-play text-blue-400 mr-2 text-base"></i> Tech Video
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    function filterCategory(cat) {
-      currentCategory = cat;
-      renderProducts(masterProducts);
-    }
-
-    function handleSearch() {
-      const q = document.getElementById('searchInput').value.toLowerCase();
-      const filtered = masterProducts.filter(p => p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q));
-      renderProducts(filtered);
-    }
-
-    function playVideo(url, title) {
-      if (!url || url.trim() === "") {
-        alert("No video URL linked in Google Sheets.");
-        return;
-      }
-
-      document.getElementById('modalVideoTitle').innerText = title;
-      const container = document.getElementById('modalVideoContainer');
-      let embedUrl = url.trim();
-
-      if (embedUrl.includes('youtube.com/watch?v=')) {
-        const videoId = embedUrl.split('v=')[1].split('&')[0];
-        embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`;
-      } else if (embedUrl.includes('youtu.be/')) {
-        const videoId = embedUrl.split('youtu.be/')[1].split('?')[0];
-        embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`;
-      } else if (embedUrl.includes('youtube.com/shorts/')) {
-        const videoId = embedUrl.split('shorts/')[1].split('?')[0];
-        embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`;
-      } else if (embedUrl.includes('drive.google.com')) {
-        embedUrl = embedUrl.replace(/\/view.*$/, '/preview').replace(/\/edit.*$/, '/preview');
-      }
-
-      container.innerHTML = `
-        <iframe 
-          src="${embedUrl}" 
-          class="w-full h-full border-0" 
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-          referrerpolicy="strict-origin-when-cross-origin"
-          allowfullscreen>
-        </iframe>
-      `;
-      document.getElementById('videoModal').classList.remove('hidden');
-    }
-
-    function closeVideoModal() {
-      document.getElementById('videoModal').classList.add('hidden');
-      document.getElementById('modalVideoContainer').innerHTML = "";
-    }
-
-    function logout() {
-      currentUser = null;
-      document.getElementById('userInfo').classList.add('hidden');
-      document.getElementById('dashboardSection').classList.add('hidden');
-      document.getElementById('loginSection').classList.remove('hidden');
-    }
-  </script>
+/* ---------- Login drawing: detector coverage to scale (1 m = 33 units) ---------- */
+(function () {
+  const M = 33, X = 30, Y = 22, P = (r, a) => `${(X + r * M * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(Y + r * M * Math.sin(a * Math.PI / 180)).toFixed(1)}`;
+  let s = `<path d="M${X} ${Y}H610V418H${X}Z" fill="none" stroke="#5f7fcf" stroke-width="5"/>`;
+  s += `<path d="M${X} ${Y}L${P(12, 0)}A${12 * M} ${12 * M} 0 0 1 ${P(12, 90)}Z" fill="#1b3f9c"/>`;
+  for (let k = 0; k < 13; k++) { const a = 3.5 + k * 6.92; s += `<path d="M${X} ${Y}L${P(12, a - 1.5)}A${12 * M} ${12 * M} 0 0 1 ${P(12, a + 1.5)}Z" fill="#8fb0ff" opacity=".55"/>`; }
+  [3, 6, 9, 12].forEach(r => {
+    s += `<path d="M${P(r, 0)}A${r * M} ${r * M} 0 0 1 ${P(r, 90)}" fill="none" stroke="#dbe5ff" stroke-width="1.2" stroke-dasharray="${r === 12 ? "none" : "3 5"}"/>`;
+  });
+  [3, 6, 9, 12].forEach(r => { const [x, y] = P(r, 45).split(" "); s += `<rect x="${x - 21}" y="${y - 12}" width="42" height="24" rx="4" fill="#0f2766"/><text x="${x}" y="${+y + 5}" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">${r} m</text>`; });
+  s += `<path d="M610 150v90" stroke="#0f2766" stroke-width="7"/><path d="M610 240H520A90 90 0 0 1 610 150" fill="none" stroke="#5f7fcf" stroke-width="1.5"/>`;
+  s += `<circle cx="${X}" cy="${Y}" r="13" fill="#fff"/><circle cx="${X}" cy="${Y}" r="5" fill="#17398f"/>`;
+  $("coverage").innerHTML = s;
+})();
+</script>
 </body>
 </html>
